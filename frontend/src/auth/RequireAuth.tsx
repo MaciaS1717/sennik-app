@@ -1,6 +1,6 @@
-//Ten komponent pilnuje, żeby niezalogowany użytkownik nie mógł wejść 
+//Ten komponent pilnuje, żeby niezalogowany użytkownik nie mógł wejść
 // na chronioną stronę i w razie czego przekierowuje go na /login.
-import { Navigate, useLocation } from "react-router-dom"
+import { Navigate, useLocation } from "react-router"
 import { useAuth } from "./AuthContext"
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {

@@ -40,7 +40,9 @@ export type DailyLogRead = {
   updated_at: string
 }
 
-export async function apiSubmitMorningLog(data: MorningLog): Promise<DailyLogRead> {
+export async function apiSubmitMorningLog(
+  data: MorningLog,
+): Promise<DailyLogRead> {
   return http<DailyLogRead>("/daily-logs/morning", {
     method: "POST",
     body: JSON.stringify(data),
@@ -58,12 +60,15 @@ export type EveningLog = {
   nap_type: NapType
 }
 
-export type DailyLogEveningResponse = { //bo wieczorny raport zapisuje dane do 2 wpisow
+export type DailyLogEveningResponse = {
+  //bo wieczorny raport zapisuje dane do 2 wpisow
   today: DailyLogRead
   tomorrow: DailyLogRead
 }
 
-export async function apiSubmitEveningLog(data: EveningLog): Promise<DailyLogEveningResponse> {
+export async function apiSubmitEveningLog(
+  data: EveningLog,
+): Promise<DailyLogEveningResponse> {
   return http<DailyLogEveningResponse>("/daily-logs/evening", {
     method: "POST",
     body: JSON.stringify(data),
@@ -89,11 +94,15 @@ export type DailyLogUpdate = Partial<{
   nap_type: NapType
 }>
 
-export async function apiGetDailyLogsHistory(includeToday = false): Promise<DailyLogRead[]> {
+export async function apiGetDailyLogsHistory(
+  includeToday = false,
+): Promise<DailyLogRead[]> {
   return http<DailyLogRead[]>(`/daily-logs/?include_today=${includeToday}`)
 }
 
-export async function apiGetDailyLogDetails(logId: number): Promise<DailyLogRead> {
+export async function apiGetDailyLogDetails(
+  logId: number,
+): Promise<DailyLogRead> {
   return http<DailyLogRead>(`/daily-logs/${logId}`)
 }
 

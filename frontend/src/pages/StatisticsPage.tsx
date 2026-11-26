@@ -56,7 +56,9 @@ export default function StatisticsPage() {
       const data = await apiGetStatistics(dateFrom, dateTo)
       setStatistics(data)
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Nie udało się pobrać statystyk.")
+      setError(
+        err instanceof Error ? err.message : "Nie udało się pobrać statystyk.",
+      )
     } finally {
       setIsLoading(false)
     }
@@ -112,7 +114,9 @@ export default function StatisticsPage() {
             <section className="statisticsSummary">
               <div className="statisticsSummaryItem">
                 <p className="statisticsSummaryLabel">Raporty</p>
-                <p className="statisticsSummaryValue">{statistics.period.report_count}</p>
+                <p className="statisticsSummaryValue">
+                  {statistics.period.report_count}
+                </p>
               </div>
 
               <div className="statisticsSummaryItem">
@@ -152,7 +156,9 @@ export default function StatisticsPage() {
             </section>
 
             {statistics.daily.length === 0 ? (
-              <p className="statisticsEmpty">Brak raportów w wybranym zakresie.</p>
+              <p className="statisticsEmpty">
+                Brak raportów w wybranym zakresie.
+              </p>
             ) : (
               <>
                 <section className="statisticsChartBox">

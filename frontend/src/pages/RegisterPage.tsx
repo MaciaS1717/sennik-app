@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router"
 import { useAuth } from "../auth/AuthContext"
 import { register as apiRegister } from "../api/auth"
 import "../styles/pages/register.css"
@@ -35,7 +35,8 @@ export default function RegisterPage() {
     if (password !== confirmPassword) return setError("Hasła nie są takie same")
 
     const ageNumber = Number(age)
-    if (!Number.isFinite(ageNumber) || ageNumber < 0) return setError("Wiek musi być liczbą ≥ 0")
+    if (!Number.isFinite(ageNumber) || ageNumber < 0)
+      return setError("Wiek musi być liczbą ≥ 0")
 
     const latencyNumber = Number(typicalSleepLatency)
     if (!Number.isFinite(latencyNumber) || latencyNumber < 0)
@@ -56,7 +57,9 @@ export default function RegisterPage() {
       await auth.login(trimmedEmail, password) //automatyczne logowanie po rejestracji
       navigate("/", { replace: true })
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Nie udało się zarejestrować")
+      setError(
+        err instanceof Error ? err.message : "Nie udało się zarejestrować",
+      )
     } finally {
       setIsSubmitting(false)
     }
@@ -70,7 +73,8 @@ export default function RegisterPage() {
         <form onSubmit={onSubmit}>
           <label className="registerField">
             Email
-            <input className="registerControl"
+            <input
+              className="registerControl"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               type="email"
@@ -80,7 +84,8 @@ export default function RegisterPage() {
 
           <label className="registerField">
             Imię
-            <input className="registerControl"
+            <input
+              className="registerControl"
               value={name}
               onChange={(e) => setName(e.target.value)}
               autoComplete="name"
@@ -89,7 +94,8 @@ export default function RegisterPage() {
 
           <label className="registerField">
             Płeć
-            <select className="registerControl"
+            <select
+              className="registerControl"
               value={gender}
               onChange={(e) => setGender(e.target.value as Gender)}
             >
@@ -100,7 +106,8 @@ export default function RegisterPage() {
 
           <label className="registerField">
             Wiek
-            <input className="registerControl"
+            <input
+              className="registerControl"
               value={age}
               onChange={(e) => setAge(e.target.value)}
               type="number"
@@ -111,7 +118,8 @@ export default function RegisterPage() {
 
           <label className="registerField">
             Typowy czas zasypiania (min)
-            <input className="registerControl"
+            <input
+              className="registerControl"
               value={typicalSleepLatency}
               onChange={(e) => setTypicalSleepLatency(e.target.value)}
               type="number"
@@ -122,7 +130,8 @@ export default function RegisterPage() {
 
           <label className="registerField">
             Hasło
-            <input className="registerControl"
+            <input
+              className="registerControl"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               type="password"
@@ -132,7 +141,8 @@ export default function RegisterPage() {
 
           <label className="registerField">
             Powtórz hasło
-            <input className="registerControl"
+            <input
+              className="registerControl"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               type="password"
@@ -140,7 +150,11 @@ export default function RegisterPage() {
             />
           </label>
 
-          <button className="registerButton" type="submit" disabled={isSubmitting}>
+          <button
+            className="registerButton"
+            type="submit"
+            disabled={isSubmitting}
+          >
             {isSubmitting ? "Tworzenie konta..." : "Utwórz konto"}
           </button>
 

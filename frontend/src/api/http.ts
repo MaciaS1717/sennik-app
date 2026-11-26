@@ -1,8 +1,6 @@
 import { API_URL } from "../config"
 import { getAccessToken } from "../auth/tokenStorage"
 
-
-
 export async function http<T>(path: string, init?: RequestInit): Promise<T> {
   const token = getAccessToken()
   const res = await fetch(`${API_URL}${path}`, {

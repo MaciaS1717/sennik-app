@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from "react-router-dom"
+import { Routes, Route, Navigate } from "react-router"
 import HomePage from "./pages/HomePage.tsx"
 import LoginPage from "./pages/LoginPage.tsx"
 import RegisterPage from "./pages/RegisterPage.tsx"
@@ -11,13 +11,13 @@ import StatisticsPage from "./pages/StatisticsPage.tsx"
 export default function App() {
   return (
     <Routes>
-      <Route 
-      path="/" 
-      element={
-      <RequireAuth>
-        <HomePage />
-      </RequireAuth>
-      } 
+      <Route
+        path="/"
+        element={
+          <RequireAuth>
+            <HomePage />
+          </RequireAuth>
+        }
       />
       <Route
         path="/morning"

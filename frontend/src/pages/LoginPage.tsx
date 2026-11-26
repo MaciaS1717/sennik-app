@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useLocation, useNavigate, Link } from "react-router-dom"
+import { useLocation, useNavigate, Link } from "react-router"
 import { useAuth } from "../auth/AuthContext"
 import "../styles/pages/login.css"
 
@@ -32,38 +32,44 @@ export default function LoginPage() {
   return (
     <div className="loginPage">
       <div className="loginCard">
-      <h1>Logowanie</h1>
+        <h1>Logowanie</h1>
 
-      <form onSubmit={onSubmit}>
-        <label className="loginField">
-          Email
-          <input className="loginControl"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-          />
-        </label>
+        <form onSubmit={onSubmit}>
+          <label className="loginField">
+            Email
+            <input
+              className="loginControl"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+            />
+          </label>
 
-        <label className="loginField">
-          Hasło
-          <input className="loginControl"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            type="password"
-            autoComplete="current-password"
-          />
-        </label>
+          <label className="loginField">
+            Hasło
+            <input
+              className="loginControl"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              type="password"
+              autoComplete="current-password"
+            />
+          </label>
 
-        <button className="loginButton" type="submit" disabled={auth.status === "loading"}>
-          Zaloguj
-        </button>
+          <button
+            className="loginButton"
+            type="submit"
+            disabled={auth.status === "loading"}
+          >
+            Zaloguj
+          </button>
 
-        {error && <p className="loginError">{error}</p>}
-      </form>
+          {error && <p className="loginError">{error}</p>}
+        </form>
 
-      <p>
-        Nie masz konta? <Link to="/register">Zarejestruj się</Link>
-      </p>
+        <p>
+          Nie masz konta? <Link to="/register">Zarejestruj się</Link>
+        </p>
       </div>
     </div>
   )

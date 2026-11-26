@@ -2,9 +2,19 @@
 // Przechowuje informacje o aktualnym użytkowniku i statusie logowania
 // oraz udostępnia funkcje login/logout dla całej aplikacji.
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react"
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react"
 import { login as apiLogin, me, type User } from "../api/auth"
-import { clearAccessToken, getAccessToken, setAccessToken } from "./tokenStorage"
+import {
+  clearAccessToken,
+  getAccessToken,
+  setAccessToken,
+} from "./tokenStorage"
 
 type AuthStatus = "loading" | "authenticated" | "unauthenticated"
 
@@ -64,7 +74,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setStatus("unauthenticated")
   }
 
-  const value = useMemo<AuthContextValue>(() => ({ status, user, login, logout }), [status, user])
+  const value = useMemo<AuthContextValue>(
+    () => ({ status, user, login, logout }),
+    [status, user],
+  )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

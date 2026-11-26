@@ -17,7 +17,10 @@ export type User = {
   typical_sleep_latency: number
 }
 
-export async function login(email: string, password: string): Promise<LoginResponse> {
+export async function login(
+  email: string,
+  password: string,
+): Promise<LoginResponse> {
   const body = new URLSearchParams()
   body.set("username", email)
   body.set("password", password)
@@ -71,7 +74,9 @@ export async function register(data: RegisterRequest): Promise<User> {
   if (!res.ok) {
     const text = await res.text().catch(() => "")
     const detail = extractFastApiError(text)
-    throw new Error(detail ?? (text ? `HTTP ${res.status}: ${text}` : `HTTP ${res.status}`))
+    throw new Error(
+      detail ?? (text ? `HTTP ${res.status}: ${text}` : `HTTP ${res.status}`),
+    )
   }
 
   return (await res.json()) as User

@@ -1,6 +1,6 @@
 ﻿import { useState, type FormEvent } from "react"
 import { apiSubmitMorningLog } from "../api/log"
-import { useNavigate } from "react-router-dom"
+import { useNavigate } from "react-router"
 import "../styles/pages/morning_log.css"
 
 export default function MorningLogPage() {
@@ -28,28 +28,31 @@ export default function MorningLogPage() {
     const startMs = new Date(sleepStart).getTime()
     const endMs = new Date(sleepEnd).getTime()
     const hoursInBed = (endMs - startMs) / 3600000
-    
-    if(sleepStart > sleepEnd) {
-        setError("Godzina rozpoczęcia snu nie może być późniejsza niż godzina zakończenia snu.")
-        return
+
+    if (sleepStart > sleepEnd) {
+      setError(
+        "Godzina rozpoczęcia snu nie może być późniejsza niż godzina zakończenia snu.",
+      )
+      return
     }
     if (sleepEnd && date !== sleepEndDay) {
-        setError("Data wpisu musi być taka sama jak data z godziny zakończenia snu.")
-        return
+      setError(
+        "Data wpisu musi być taka sama jak data z godziny zakończenia snu.",
+      )
+      return
     }
-    if (sleepLatencyExtra < 0|| sleepLatencyExtra > 180) {
-        setError("Podaj prawidłowy dodatkowy czas zasypiania (0-180 minut).")
-        return
+    if (sleepLatencyExtra < 0 || sleepLatencyExtra > 180) {
+      setError("Podaj prawidłowy dodatkowy czas zasypiania (0-180 minut).")
+      return
     }
-    if(nightAwakenings < 0 || nightAwakenings > 10) {
-        setError("Podaj prawidłową liczbę przebudzeń w nocy (0-10).")
-        return
+    if (nightAwakenings < 0 || nightAwakenings > 10) {
+      setError("Podaj prawidłową liczbę przebudzeń w nocy (0-10).")
+      return
     }
     if (hoursInBed > 18) {
       setError("Maksymalny czas w łóżku to 18 godzin.")
       return
     }
-
 
     const payload = {
       date,
@@ -67,7 +70,11 @@ export default function MorningLogPage() {
       setSuccess("Poranny dziennik został zapisany pomyślnie.")
       setTimeout(() => navigate("/", { replace: true }), 2000) //po 2 sekundach wracamy do strony głównej
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Nie udało się zapisać porannego dziennika.")
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Nie udało się zapisać porannego dziennika.",
+      )
     } finally {
       setIsSubmitting(false)
     }
@@ -177,7 +184,11 @@ export default function MorningLogPage() {
             </select>
           </label>
 
-          <button className="morningLogButton" type="submit" disabled={isSubmitting}>
+          <button
+            className="morningLogButton"
+            type="submit"
+            disabled={isSubmitting}
+          >
             {isSubmitting ? "Zapisywanie..." : "Zapisz Poranny Dziennik"}
           </button>
 
