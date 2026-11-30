@@ -51,6 +51,7 @@ def get_user_sleep_statistics(
             morning_energy=log.morning_energy,
             day_rating=log.day_rating,
             stress_level=log.stress_level,
+            day_score=log.day_score,
         )
 
         daily_points.append(point)

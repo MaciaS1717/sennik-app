@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
 // Przełącznik kilku opcji w jednym pasku (np. Mężczyzna / Kobieta,
@@ -9,7 +10,7 @@ export function Segmented<T extends string>({
   onChange,
   label,
 }: {
-  options: { value: T; label: string }[]
+  options: { value: T; label: ReactNode }[]
   value: T
   onChange: (value: T) => void
   label: string

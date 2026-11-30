@@ -2,13 +2,15 @@ import type { ReactNode } from "react"
 import { ChevronLeft } from "lucide-react"
 import { Link } from "react-router"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import { ThemeToggle } from "./ThemeToggle"
 
 // Układ formularzy (raporty, edycja wpisu, konto).
 // Telefon: pełny ekran bez dolnego paska; u góry strzałka wstecz i tytuł,
 // na dole przyklejony panel z podsumowaniem i przyciskiem zapisu (aside).
-// Komputer: menu boczne zostaje; nad tytułem link „wstecz”,
-// a panel z przyciskiem stoi w prawej kolumnie i nie ucieka przy przewijaniu.
+// Komputer: menu boczne zostaje; nad tytułem link „wstecz”.
+// Od 1024 px panel z przyciskiem stoi w prawej kolumnie i nie ucieka przy
+// przewijaniu; na węższym tablecie jest przyklejony na dole jak na telefonie.
 export function FormLayout({
   title,
   subtitle,
@@ -51,11 +53,19 @@ export function FormLayout({
         {subtitle && <p className="text-muted-foreground">{subtitle}</p>}
       </div>
 
-      <div className="flex flex-1 flex-col md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:items-start md:gap-8">
+      {/* Prawa kolumna tylko wtedy, gdy jest panel (aside); strona Konto ma
+          przyciski w kartach, więc treść zajmuje całą szerokość */}
+      <div
+        className={cn(
+          "flex flex-1 flex-col",
+          aside &&
+            "lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8",
+        )}
+      >
         <div className="flex flex-col gap-4 px-4 pb-4 md:px-0">{children}</div>
 
         {aside && (
-          <aside className="sticky bottom-0 flex flex-col gap-3 border-t bg-background p-4 md:top-6 md:bottom-auto md:border-0 md:p-0">
+          <aside className="sticky bottom-0 flex flex-col gap-3 border-t bg-background p-4 lg:top-6 lg:bottom-auto lg:border-0 lg:p-0">
             {aside}
           </aside>
         )}

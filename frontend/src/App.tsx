@@ -10,7 +10,11 @@ import EveningLogPage from "./pages/EveningLogPage.tsx"
 import HistoryPage from "./pages/HistoryPage.tsx"
 import EditLogPage from "./pages/EditLogPage.tsx"
 import StatisticsPage from "./pages/StatisticsPage.tsx"
-import PlaceholderPage from "./pages/PlaceholderPage.tsx"
+import AccountPage from "./pages/AccountPage.tsx"
+import RecommendationsLayout from "./pages/recommendations/RecommendationsLayout.tsx"
+import InsightsPage from "./pages/recommendations/InsightsPage.tsx"
+import CalculatorPage from "./pages/recommendations/CalculatorPage.tsx"
+import AssistantPage from "./pages/recommendations/AssistantPage.tsx"
 
 // Trasy aplikacji. Trasa bez "path", ale z "element", to układ:
 // rysuje ramę, a strony z tras w środku trafiają w jej <Outlet />.
@@ -33,28 +37,19 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="history" element={<HistoryPage />} />
           <Route path="statistics" element={<StatisticsPage />} />
-          <Route
-            path="recommendations"
-            element={<PlaceholderPage title="Rekomendacje · Wnioski" />}
-          />
-          <Route
-            path="recommendations/calculator"
-            element={<PlaceholderPage title="Rekomendacje · Kalkulator snu" />}
-          />
-          <Route
-            path="recommendations/assistant"
-            element={<PlaceholderPage title="Rekomendacje · Asystent" />}
-          />
+          {/* Rekomendacje: wspólny nagłówek i zakładki, każda pod własnym adresem */}
+          <Route path="recommendations" element={<RecommendationsLayout />}>
+            <Route index element={<InsightsPage />} />
+            <Route path="calculator" element={<CalculatorPage />} />
+            <Route path="assistant" element={<AssistantPage />} />
+          </Route>
         </Route>
 
         {/* Formularze: na telefonie pełny ekran ze strzałką wstecz */}
         <Route path="morning" element={<MorningLogPage />} />
         <Route path="evening" element={<EveningLogPage />} />
         <Route path="history/:id" element={<EditLogPage />} />
-        <Route
-          path="account"
-          element={<PlaceholderPage title="Ustawienia konta" asForm />}
-        />
+        <Route path="account" element={<AccountPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

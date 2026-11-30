@@ -61,7 +61,7 @@ export function NightBars({
             )}
           >
             {shortDayName(night.date)}
-            <span className="hidden md:inline">
+            <span className="hidden xl:inline">
               {" "}
               {night.date.getDate()}.
               {String(night.date.getMonth() + 1).padStart(2, "0")}

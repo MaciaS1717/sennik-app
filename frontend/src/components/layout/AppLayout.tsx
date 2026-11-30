@@ -9,7 +9,9 @@ export function AppLayout() {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset>
+      {/* min-w-0: bez tego kolumna obok menu nie zwęża się poniżej szerokości
+          najszerszej zawartości (tabela, wykres) i strona wystaje w bok na tablecie */}
+      <SidebarInset className="min-w-0">
         <Outlet />
       </SidebarInset>
     </SidebarProvider>

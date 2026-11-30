@@ -209,23 +209,23 @@ function EditForm({ log }: { log: DailyLogRead }) {
         aside={
           <>
             {/* Telefon: niska karta z liczbą po prawej; komputer: pełna karta */}
-            <div className="flex flex-col gap-3 rounded-3xl bg-hero p-4 text-hero-foreground md:p-5">
-              <div className="flex items-center justify-between gap-3 md:flex-col md:items-start">
+            <div className="flex flex-col gap-3 rounded-3xl bg-hero p-4 text-hero-foreground lg:p-5">
+              <div className="flex items-center justify-between gap-3 lg:flex-col lg:items-start">
                 <div className="flex flex-col gap-1">
                   <p className="flex items-center gap-2 font-medium text-hero-muted">
                     <Moon className="size-5 text-amber" />
                     Długość snu
                   </p>
-                  <p className="text-sm text-hero-muted md:hidden">
+                  <p className="text-sm text-hero-muted lg:hidden">
                     W łóżku {form.hasNight ? formatMinutes(inBed) : "-"} ·
                     zasypianie {latencyText}
                   </p>
                 </div>
-                <p className="text-2xl font-bold whitespace-nowrap text-amber md:text-4xl">
+                <p className="text-2xl font-bold whitespace-nowrap text-amber lg:text-4xl">
                   {sleepText}
                 </p>
               </div>
-              <dl className="hidden grid-cols-[1fr_auto] gap-y-1 text-hero-muted md:grid">
+              <dl className="hidden grid-cols-[1fr_auto] gap-y-1 text-hero-muted lg:grid">
                 <dt>W łóżku</dt>
                 <dd className="font-semibold text-hero-foreground">
                   {form.hasNight && timesOk ? formatMinutes(inBed) : "-"}
@@ -250,7 +250,7 @@ function EditForm({ log }: { log: DailyLogRead }) {
             </Button>
             <Button
               variant="outline"
-              className="hidden h-11 text-base md:flex"
+              className="hidden h-11 text-base lg:flex"
               render={<Link to="/history" />}
             >
               Anuluj

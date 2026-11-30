@@ -128,12 +128,12 @@ export default function MorningLogPage() {
             {/* Telefon: niska karta (liczba z prawej). Komputer: liczba pod tytułem.
                 Siatka: tytuł i opis w 1. kolumnie, liczba w 2. kolumnie na dwa wiersze;
                 od md jedna kolumna, więc elementy układają się jeden pod drugim. */}
-            <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-3xl bg-hero p-4 text-hero-foreground md:grid-cols-1 md:gap-2 md:p-5">
+            <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-3xl bg-hero p-4 text-hero-foreground lg:grid-cols-1 lg:gap-2 lg:p-5">
               <p className="flex items-center gap-2 font-medium text-hero-muted">
                 <Moon className="size-5 text-amber" />
                 Szacowany sen
               </p>
-              <p className="row-span-2 text-2xl font-bold text-amber md:row-span-1 md:text-4xl">
+              <p className="row-span-2 text-2xl font-bold text-amber lg:row-span-1 lg:text-4xl">
                 {timesOk ? formatMinutes(sleep) : "-"}
               </p>
               <p className="text-sm text-hero-muted">
@@ -160,7 +160,7 @@ export default function MorningLogPage() {
             </Button>
             <Button
               variant="outline"
-              className="hidden h-11 text-base md:flex"
+              className="hidden h-11 text-base lg:flex"
               render={<Link to="/" />}
             >
               Anuluj

@@ -18,3 +18,8 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     </BrowserRouter>
   </React.StrictMode>,
 )
+
+// Service worker potrzebny do instalacji aplikacji na ekranie głównym (public/sw.js)
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js")
+}

@@ -83,12 +83,12 @@ export default function HistoryPage() {
 
   return (
     <div className="flex flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-3xl font-bold md:text-4xl">Historia</h1>
           <p className="text-muted-foreground">Twoje wpisy, od najnowszego</p>
         </div>
-        <div className="md:w-80">
+        <div className="lg:w-80">
           <Segmented
             label="Zakres historii"
             options={RANGES}

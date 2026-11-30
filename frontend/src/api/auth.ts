@@ -33,6 +33,48 @@ export async function me(): Promise<User> {
   return http<User>("/auth/me")
 }
 
+// Ustawienia konta. Każda zmiana poza czasem zasypiania wymaga hasła.
+
+// Typowy czas zasypiania; działa na nowe wpisy, zapisane noce zostają bez zmian
+export async function apiUpdateLatency(minutes: number): Promise<User> {
+  return http<User>("/auth/me", {
+    method: "PATCH",
+    body: JSON.stringify({ typical_sleep_latency: minutes }),
+  })
+}
+
+export async function apiChangePassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  return http<void>("/auth/me/password", {
+    method: "POST",
+    body: JSON.stringify({
+      current_password: currentPassword,
+      new_password: newPassword,
+    }),
+  })
+}
+
+// Token zawiera e-mail, więc backend od razu zwraca nowy
+export async function apiChangeEmail(
+  email: string,
+  password: string,
+): Promise<LoginResponse> {
+  return http<LoginResponse>("/auth/me/email", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  })
+}
+
+// Usuwa konto i wszystkie wpisy
+export async function apiDeleteAccount(password: string): Promise<void> {
+  return http<void>("/auth/me", {
+    method: "DELETE",
+    body: JSON.stringify({ password }),
+  })
+}
+
 //register
 
 export type RegisterRequest = {

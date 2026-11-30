@@ -24,6 +24,8 @@ type AuthContextValue = {
   login: (email: string, password: string) => Promise<void>
   register: (data: RegisterRequest) => Promise<void>
   logout: () => void
+  updateUser: (user: User) => void
+  replaceToken: (token: string) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -81,7 +83,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setStatus("unauthenticated")
   }
 
-  const value: AuthContextValue = { status, user, login, register, logout }
+  // Nowe dane konta z odpowiedzi backendu (np. po zmianie czasu zasypiania)
+  function updateUser(next: User) {
+    setUser(next)
+  }
+
+  // Po zmianie e-maila backend wydaje nowy token (stary ma w sobie stary e-mail)
+  async function replaceToken(token: string) {
+    setAccessToken(token)
+    setUser(await me())
+  }
+
+  const value: AuthContextValue = {
+    status,
+    user,
+    login,
+    register,
+    logout,
+    updateUser,
+    replaceToken,
+  }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

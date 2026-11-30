@@ -7,6 +7,9 @@ const THEME_KEY = "sennik.theme"
 
 export type Theme = "light" | "dark"
 
+// Kolor paska systemowego telefonu (meta theme-color) = tło strony w motywie
+const BAR_COLORS: Record<Theme, string> = { light: "#f5f6fb", dark: "#141a2b" }
+
 // Komponenty, które pokazują motyw (przełączniki), zapisują się tutaj,
 // żeby po zmianie wszystkie odświeżyły się naraz.
 const listeners = new Set<() => void>()
@@ -18,6 +21,9 @@ export function getTheme(): Theme {
 export function setTheme(theme: Theme): void {
   localStorage.setItem(THEME_KEY, theme)
   document.documentElement.classList.toggle("dark", theme === "dark")
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", BAR_COLORS[theme])
   listeners.forEach((listener) => listener())
 }
 

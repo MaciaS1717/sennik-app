@@ -1,4 +1,6 @@
 //zapisywanie i pobieranie tokenu dostępu z localStorage (przeglądarka)
+import { clearChat } from "@/lib/chatHistory"
+
 const TOKEN_KEY = "sennik.access_token"
 const SESSION_EXPIRED_KEY = "sennik.session_expired"
 
@@ -10,8 +12,11 @@ export function setAccessToken(token: string): void {
   localStorage.setItem(TOKEN_KEY, token)
 }
 
+// Koniec sesji (wylogowanie, wygasły token): razem z tokenem znika
+// historia czatu, żeby następna osoba na tym komputerze jej nie zobaczyła
 export function clearAccessToken(): void {
   localStorage.removeItem(TOKEN_KEY)
+  clearChat()
 }
 
 // Znacznik „sesja wygasła” dla strony logowania. sessionStorage znika

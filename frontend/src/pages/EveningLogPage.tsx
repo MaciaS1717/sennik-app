@@ -127,7 +127,7 @@ export default function EveningLogPage() {
         back={{ to: "/", label: "Panel" }}
         aside={
           <>
-            {plan && <TonightCard plan={plan} className="hidden md:flex" />}
+            {plan && <TonightCard plan={plan} className="hidden lg:flex" />}
             {error && (
               <p role="alert" className="text-destructive">
                 {error}
@@ -146,7 +146,7 @@ export default function EveningLogPage() {
             </Button>
             <Button
               variant="outline"
-              className="hidden h-11 text-base md:flex"
+              className="hidden h-11 text-base lg:flex"
               render={<Link to="/" />}
             >
               Anuluj

@@ -56,8 +56,8 @@ export default function HomePage() {
         </p>
       </div>
 
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:gap-6">
-        <Card className="order-3 lg:order-none lg:col-span-5">
+      <div className="flex flex-col gap-4 xl:grid xl:grid-cols-12 xl:gap-6">
+        <Card className="order-3 xl:order-none xl:col-span-5">
           <CardContent className="flex flex-col gap-4">
             {logs.loading ? (
               <Skeleton className="h-56" />
@@ -67,7 +67,7 @@ export default function HomePage() {
           </CardContent>
         </Card>
 
-        <Card className="order-4 lg:order-none lg:col-span-7">
+        <Card className="order-4 xl:order-none xl:col-span-7">
           <CardContent className="flex flex-col gap-4">
             {logs.loading ? (
               <Skeleton className="h-56" />
@@ -77,7 +77,7 @@ export default function HomePage() {
           </CardContent>
         </Card>
 
-        <Card className="order-1 lg:order-none lg:col-span-4">
+        <Card className="order-1 xl:order-none xl:col-span-4">
           <CardContent className="flex flex-col gap-4">
             {logs.loading ? (
               <Skeleton className="h-56" />
@@ -87,7 +87,7 @@ export default function HomePage() {
           </CardContent>
         </Card>
 
-        <Card className="order-5 lg:order-none lg:col-span-4">
+        <Card className="order-5 xl:order-none xl:col-span-4">
           <CardContent className="flex flex-col gap-4">
             {insights.loading ? (
               <Skeleton className="h-56" />
@@ -104,7 +104,7 @@ export default function HomePage() {
         <Tonight
           loading={sleepWindow.loading}
           sleepWindow={sleepWindow.data}
-          className="order-2 lg:order-none lg:col-span-4"
+          className="order-2 xl:order-none xl:col-span-4"
         />
       </div>
     </div>
@@ -339,7 +339,7 @@ function InsightsTeaser({ insights }: { insights: Insights }) {
 
   return (
     <>
-      <InsightCard card={insights.cards[0]} />
+      <InsightCard card={insights.cards[0]} title="Z Twoich danych" />
       {link}
     </>
   )

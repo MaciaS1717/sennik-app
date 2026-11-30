@@ -27,6 +27,7 @@ class StatisticsDailyPoint(BaseModel):
     morning_energy: Optional[int] = None
     day_rating: Optional[int] = None
     stress_level: Optional[int] = None
+    day_score: Optional[float] = None
 
 
 class StatisticsResponse(BaseModel):
