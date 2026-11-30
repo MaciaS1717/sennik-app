@@ -120,7 +120,11 @@ function EmptyNote({ text }: { text: string }) {
   return (
     <div className="flex flex-col items-start gap-3">
       <p className="text-muted-foreground">{text}</p>
-      <Button variant="outline" render={<Link to="/morning" />}>
+      <Button
+        variant="outline"
+        nativeButton={false}
+        render={<Link to="/morning" />}
+      >
         Wypełnij raport poranny
       </Button>
     </div>
@@ -211,15 +215,19 @@ function RecentNights({ rows }: { rows: DailyLogRead[] }) {
 function ReportRow({
   done,
   title,
-  editTo,
+  to,
 }: {
   done: boolean
   title: string
-  editTo: string
+  to: string
 }) {
   const Icon = done ? CircleCheck : Circle
   return (
-    <div className="flex items-center gap-3">
+    // Cały wiersz jest linkiem: kliknięcie w nazwę raportu otwiera formularz
+    <Link
+      to={to}
+      className="-mx-2 flex items-center gap-3 rounded-2xl px-2 py-1 hover:bg-muted"
+    >
       <Icon
         className={cn(
           "size-6 shrink-0",
@@ -232,14 +240,17 @@ function ReportRow({
           {done ? "Zapisany" : "Czeka na wypełnienie"}
         </p>
       </div>
-      {done && (
-        <Link to={editTo} className="font-medium text-primary hover:underline">
-          Edytuj
-        </Link>
-      )}
-    </div>
+      <span className="font-medium text-primary">
+        {done ? "Edytuj" : "Wypełnij"}
+      </span>
+    </Link>
   )
 }
+
+// Od 17:00 przycisk proponuje najpierw raport wieczorny
+const EVENING_FROM_HOUR = 17
+const MORNING = { to: "/morning", label: "Wypełnij raport poranny" }
+const EVENING = { to: "/evening", label: "Wypełnij raport wieczorny" }
 
 function TodayReports({
   today,
@@ -251,23 +262,28 @@ function TodayReports({
   // Raport poranny zapisuje noc do dzisiejszego wiersza, wieczorny - ocenę dnia
   const morningDone = !!today?.sleep_start
   const eveningDone = today?.day_rating != null
-  const next = !morningDone
-    ? { to: "/morning", label: "Wypełnij raport poranny" }
-    : !eveningDone
-      ? { to: "/evening", label: "Wypełnij raport wieczorny" }
-      : null
+  const isEvening = new Date().getHours() >= EVENING_FROM_HOUR
+  const next =
+    isEvening && !eveningDone
+      ? EVENING
+      : !morningDone
+        ? MORNING
+        : !eveningDone
+          ? EVENING
+          : null
 
   return (
     <>
       <CardTitle>Dzisiejsze raporty</CardTitle>
-      <ReportRow done={morningDone} title="Raport poranny" editTo="/morning" />
-      <ReportRow
-        done={eveningDone}
-        title="Raport wieczorny"
-        editTo="/evening"
-      />
+      <ReportRow done={morningDone} title="Raport poranny" to="/morning" />
+      <ReportRow done={eveningDone} title="Raport wieczorny" to="/evening" />
       {next && (
-        <Button className="h-11 text-base" render={<Link to={next.to} />}>
+        // nativeButton={false}: przycisk jest linkiem, nie elementem <button>
+        <Button
+          className="h-11 text-base"
+          nativeButton={false}
+          render={<Link to={next.to} />}
+        >
           {next.label}
         </Button>
       )}

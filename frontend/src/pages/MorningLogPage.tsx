@@ -161,6 +161,7 @@ export default function MorningLogPage() {
             <Button
               variant="outline"
               className="hidden h-11 text-base lg:flex"
+              nativeButton={false}
               render={<Link to="/" />}
             >
               Anuluj

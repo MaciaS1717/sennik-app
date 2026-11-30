@@ -110,7 +110,7 @@ export default function HistoryPage() {
             <p className="text-muted-foreground">
               Nie ma jeszcze żadnych wpisów.
             </p>
-            <Button render={<Link to="/morning" />}>
+            <Button nativeButton={false} render={<Link to="/morning" />}>
               Wypełnij raport poranny
             </Button>
           </CardContent>

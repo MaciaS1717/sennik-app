@@ -18,8 +18,9 @@ export function PageLayout() {
         </div>
       </header>
 
-      {/* pb-28: miejsce pod dolnym paskiem, żeby nie zasłaniał końca strony */}
-      <div className="flex-1 pb-28 md:pb-0">
+      {/* Miejsce pod dolnym paskiem równe jego wysokości (3,75rem + dolny
+          margines bezpieczeństwa ekranu), żeby pasek nie zasłaniał końca strony */}
+      <div className="flex-1 pb-[calc(3.75rem+max(0.5rem,env(safe-area-inset-bottom)))] md:pb-0">
         <Outlet />
       </div>
 

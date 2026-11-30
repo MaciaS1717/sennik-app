@@ -31,6 +31,7 @@ export function FormLayout({
         <Button
           variant="ghost"
           size="icon-lg"
+          nativeButton={false}
           render={<Link to={back.to} />}
           aria-label={`Wróć: ${back.label}`}
         >

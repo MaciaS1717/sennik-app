@@ -158,8 +158,10 @@ export default function AssistantPage() {
         </div>
 
         {/* Pole wiadomości: na telefonie przyklejone nad dolnym paskiem
-            (pasek ma 3,75rem + dolny margines bezpieczeństwa ekranu) */}
-        <div className="sticky bottom-[calc(3.75rem+max(0.5rem,env(safe-area-inset-bottom)))] -mx-4 flex flex-col gap-3 border-t bg-background px-4 py-3 md:bottom-0 xl:static xl:mx-0 xl:border-0 xl:bg-transparent xl:p-0">
+            (pasek ma 3,75rem + dolny margines bezpieczeństwa ekranu).
+            Ujemny margines dolny znosi odstęp ramki zakładek, żeby na końcu
+            przewijania pole nie podjeżdżało do góry */}
+        <div className="sticky bottom-[calc(3.75rem+max(0.5rem,env(safe-area-inset-bottom)))] -mx-4 -mb-6 flex flex-col gap-3 border-t bg-background px-4 py-3 md:bottom-0 md:-mb-8 xl:static xl:mx-0 xl:mb-0 xl:border-0 xl:bg-transparent xl:p-0">
           <form onSubmit={onSubmit} className="flex items-center gap-3">
             <Input
               aria-label="Pytanie do asystenta"

@@ -185,7 +185,7 @@ function Summary({
           <p className="text-muted-foreground">
             W tym okresie nie ma żadnych wpisów.
           </p>
-          <Button render={<Link to="/morning" />}>
+          <Button nativeButton={false} render={<Link to="/morning" />}>
             Wypełnij raport poranny
           </Button>
         </CardContent>

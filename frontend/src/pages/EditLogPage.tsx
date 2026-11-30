@@ -251,6 +251,7 @@ function EditForm({ log }: { log: DailyLogRead }) {
             <Button
               variant="outline"
               className="hidden h-11 text-base lg:flex"
+              nativeButton={false}
               render={<Link to="/history" />}
             >
               Anuluj
