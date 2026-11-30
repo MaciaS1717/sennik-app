@@ -1,4 +1,10 @@
-from .user import UserCreate, UserRead
+from .user import (
+    UserCreate,
+    UserRead,
+    UserUpdate,
+    PasswordChange,
+    EmailChange,
+    AccountDelete)
 from .daily_logs import (
     DailyLogCreateMorning,
     DailyLogUpdateEvening,
@@ -8,6 +14,10 @@ from .daily_logs import (
 __all__ = [
     "UserCreate",
     "UserRead",
+    "UserUpdate",
+    "PasswordChange",
+    "EmailChange",
+    "AccountDelete",
     "DailyLogCreateMorning",
     "DailyLogUpdateEvening",
     "DailyLogRead",

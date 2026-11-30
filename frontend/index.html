@@ -1,10 +1,43 @@
 <!doctype html>
-<html lang="en">
+<html lang="pl">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <!-- viewport-fit=cover: na iPhonie strona sięga pod zaokrąglone rogi;
+         dolny pasek omija pasek gestów przez env(safe-area-inset-bottom) -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Sennik</title>
+    <meta
+      name="description"
+      content="Dziennik snu i samopoczucia z rekomendacjami"
+    />
+
+    <!-- Instalacja na ekranie głównym (PWA) -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Sennik" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <!-- Kolor paska systemowego telefonu; zmienia go przełącznik motywu (src/lib/theme.ts) -->
+    <meta name="theme-color" content="#f5f6fb" />
+
+    <script>
+      // Ciemny motyw ustawiamy przed narysowaniem strony, żeby nie mignęła jasna.
+      // Klucz i kolory jak w src/lib/theme.ts.
+      try {
+        if (localStorage.getItem("sennik.theme") === "dark") {
+          document.documentElement.classList.add("dark")
+          document
+            .querySelector('meta[name="theme-color"]')
+            .setAttribute("content", "#141a2b")
+        }
+      } catch {
+        // przeglądarka bez dostępu do localStorage - zostaje jasny
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

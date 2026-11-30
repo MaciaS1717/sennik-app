@@ -1,139 +1,263 @@
-import { useState, type FormEvent } from "react"
-import { apiSubmitEveningLog, type ScreensLastHour, type NapType } from "../api/log"
-import "../styles/pages/evening_log.css"
-import { useNavigate } from "react-router-dom"
+import { useEffect, useState, type FormEvent } from "react"
+import { Info, MoonStar, Sunset } from "lucide-react"
+import { Link, useNavigate } from "react-router"
+import { toast } from "sonner"
+import {
+  apiGetEveningLog,
+  apiSubmitEveningLog,
+  type NapType,
+  type ScreensLastHour,
+} from "@/api/log"
+import { apiGetBestSleepWindow, type SleepPlan } from "@/api/recommendations"
+import { ScoreSlider } from "@/components/ScoreSlider"
+import { Segmented } from "@/components/Segmented"
+import { TonightCard } from "@/components/TonightCard"
+import { FormLayout } from "@/components/layout/FormLayout"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
+import { Skeleton } from "@/components/ui/skeleton"
+import { longDayLabel, toIsoDate } from "@/lib/dates"
+
+type YesNo = "no" | "yes"
+
+const YES_NO: { value: YesNo; label: string }[] = [
+  { value: "no", label: "Nie" },
+  { value: "yes", label: "Tak" },
+]
+
+const SCREENS: { value: ScreensLastHour; label: string }[] = [
+  { value: "low", label: "Niski" },
+  { value: "medium", label: "Średni" },
+  { value: "high", label: "Wysoki" },
+]
+
+const NAPS: { value: NapType; label: string }[] = [
+  { value: "none", label: "Brak" },
+  { value: "short", label: "Krótka" },
+  { value: "medium", label: "Średnia" },
+  { value: "long", label: "Długa" },
+]
+
+const EMPTY_FORM = {
+  dayRating: 5,
+  stress: 5,
+  coffee: false,
+  alcohol: false,
+  screens: "low" as ScreensLastHour,
+  nap: "none" as NapType,
+}
 
 export default function EveningLogPage() {
-    const navigate = useNavigate()
-    const [date, setDate] = useState("")
-    const [dayRating, setDayRating] = useState(5)
-    const [stressLevel, setStressLevel] = useState(5)
-    const [coffeeLast6h, setCoffeeLast6h] = useState(false)
-    const [alcoholLast4h, setAlcoholLast4h] = useState(false)
-    const [screensLastHour, setScreensLastHour] = useState<"low" | "medium" | "high">("low")
-    const [napType, setNapType] = useState<"none" | "short" | "medium" | "long">("none")
+  const navigate = useNavigate()
+  // Raport wieczorny dotyczy zawsze dzisiejszego dnia
+  const [today] = useState(() => new Date())
 
-    const [isSubmitting, setIsSubmitting] = useState(false)
-    const [error, setError] = useState<string | null>(null)
-    const [success, setSuccess] = useState<string | null>(null)
+  const [form, setForm] = useState(EMPTY_FORM)
+  const [loading, setLoading] = useState(true)
+  const [alreadySaved, setAlreadySaved] = useState(false)
+  const [plan, setPlan] = useState<SleepPlan | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
 
-    async function onSubmit(e: FormEvent<HTMLFormElement>) {
-        e.preventDefault()
-        setError(null)
-        setSuccess(null)
+  function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
+    setForm({ ...form, [key]: value })
+  }
 
-        const payload = {
-            date,
-            day_rating: dayRating,
-            stress_level: stressLevel,
-            coffee_last_6h: coffeeLast6h,
-            alcohol_last_4h: alcoholLast4h,
-            screens_last_hour: screensLastHour,
-            nap_type: napType,
-        }
+  // Jeśli dzisiejszy wieczór jest już zapisany, wczytujemy go do poprawy.
+  // Brakujące pola zostają z wartościami domyślnymi.
+  useEffect(() => {
+    apiGetEveningLog(toIsoDate(today))
+      .then((saved) => {
+        setForm((current) => ({
+          dayRating: saved.day_rating ?? current.dayRating,
+          stress: saved.stress_level ?? current.stress,
+          coffee: saved.coffee_last_6h ?? current.coffee,
+          alcohol: saved.alcohol_last_4h ?? current.alcohol,
+          screens: saved.screens_last_hour ?? current.screens,
+          nap: saved.nap_type ?? current.nap,
+        }))
+        setAlreadySaved(
+          saved.day_rating !== null || saved.stress_level !== null,
+        )
+      })
+      .catch(() => setError("Nie udało się wczytać zapisanego wieczoru."))
+      .finally(() => setLoading(false))
+  }, [today])
 
-        setIsSubmitting(true)
-        try {
-            await apiSubmitEveningLog(payload)
-            setSuccess("Wieczorny dziennik został pomyślnie zapisany!")
-            setTimeout(() => navigate("/", { replace: true }), 2000) //po 2 sekundach wracamy do strony głównej
-        } catch (err) {
-            setError("Nie udało się zapisać wieczornego dziennika.")
-        } finally {
-            setIsSubmitting(false)
-        }
+  // Podpowiedź z kalkulatora snu. Gdy danych jest za mało (brak planu)
+  // albo zapytanie się nie uda, karty po prostu nie ma.
+  useEffect(() => {
+    apiGetBestSleepWindow()
+      .then((result) => setPlan(result.plans[0] ?? null))
+      .catch(() => setPlan(null))
+  }, [])
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setError(null)
+    setSaving(true)
+    try {
+      await apiSubmitEveningLog({
+        date: toIsoDate(today),
+        day_rating: form.dayRating,
+        stress_level: form.stress,
+        coffee_last_6h: form.coffee,
+        alcohol_last_4h: form.alcohol,
+        screens_last_hour: form.screens,
+        nap_type: form.nap,
+      })
+      toast.success(
+        alreadySaved
+          ? "Raport wieczorny poprawiony"
+          : "Raport wieczorny zapisany",
+      )
+      navigate("/")
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Nie udało się zapisać.")
+      setSaving(false)
     }
-    return (
-        <div className="eveningLogPage">
-            <div className="eveningLogCard">
-                <h1>Wieczorny dziennik</h1>
-                <form onSubmit={onSubmit}>
-                    <label className="eveningLogField">
-                        Data:
-                        <input
-                                className="eveningLogControl"
-                                type="date"
-                                value={date}
-                                onChange={(e) => setDate(e.target.value)}
-                                required
-                            />
-                        </label>
-                        <label className="eveningLogField">
-                            Ocena dnia (1-10):
-                            <input
-                                className="eveningLogControl"
-                                type="number"
-                                min={1}
-                                max={10}
-                                value={dayRating}
-                                onChange={(e) => setDayRating(Number(e.target.value))}
-                                required
-                            />
-                        </label>
-                        <label className="eveningLogField">
-                            Poziom stresu dzisiaj (1-10):
-                            <input
-                                className="eveningLogControl"
-                                type="number"
-                                min={1}
-                                max={10}
-                                value={stressLevel}
-                                onChange={(e) => setStressLevel(Number(e.target.value))}
-                                required
-                            />
-                        </label>
-                        <label className="eveningLogField">
-                            Czy piłeś kawę w ciągu ostatnich 6 godzin?
-                            <input
-                                className="eveningLogControl"
-                                type="checkbox"
-                                checked={coffeeLast6h}
-                                onChange={(e) => setCoffeeLast6h(e.target.checked)}
-                            />
-                        </label>
-                        <label className="eveningLogField">
-                            Czy piłeś alkohol w ciągu ostatnich 4 godzin?
-                            <input
-                                className="eveningLogControl"
-                                type="checkbox"
-                                checked={alcoholLast4h}
-                                onChange={(e) => setAlcoholLast4h(e.target.checked)}
-                            />
-                        </label>
-                        <label className="eveningLogField">
-                            Czas spędzony przed ekranem w ostatniej godzinie:
-                            <select
-                                className="eveningLogControl"
-                                value={screensLastHour}
-                                onChange={(e) => setScreensLastHour(e.target.value as ScreensLastHour)}
-                                required
-                            >
-                                <option value="low">Niski</option>
-                                <option value="medium">Średni</option>
-                                <option value="high">Wysoki</option>
-                            </select>
-                        </label>
-                        <label className="eveningLogField">
-                            Drzemka w ciągu dnia:
-                            <select
-                                className="eveningLogControl"
-                                value={napType}
-                                onChange={(e) => setNapType(e.target.value as NapType)}
-                                required
-                            >
-                                <option value="none">Brak</option>
-                                <option value="short">Krótka</option>
-                                <option value="medium">Średnia</option>
-                                <option value="long">Długa</option>
-                            </select>
-                        </label>
-                        <button className="eveningLogButton" type="submit" disabled={isSubmitting}>
-                            {isSubmitting ? "Zapisuję..." : "Zapisz dziennik"}
-                        </button>
-                        {error && <div className="eveningLogError">{error}</div>}
-                        {success && <div className="eveningLogSuccess">{success}</div>}
-                    </form>
-                </div>
-        </div>
-    )
+  }
+
+  return (
+    <form onSubmit={onSubmit}>
+      <FormLayout
+        title="Raport wieczorny"
+        subtitle={longDayLabel(today)}
+        back={{ to: "/", label: "Panel" }}
+        aside={
+          <>
+            {plan && <TonightCard plan={plan} className="hidden lg:flex" />}
+            {error && (
+              <p role="alert" className="text-destructive">
+                {error}
+              </p>
+            )}
+            <Button
+              type="submit"
+              disabled={loading || saving}
+              className="h-11 text-base"
+            >
+              {saving
+                ? "Zapisywanie…"
+                : alreadySaved
+                  ? "Zapisz poprawki"
+                  : "Zapisz raport wieczorny"}
+            </Button>
+            <Button
+              variant="outline"
+              className="hidden h-11 text-base lg:flex"
+              render={<Link to="/" />}
+            >
+              Anuluj
+            </Button>
+          </>
+        }
+      >
+        {loading ? (
+          <>
+            <Skeleton className="h-72 rounded-4xl" />
+            <Skeleton className="h-96 rounded-4xl" />
+          </>
+        ) : (
+          <>
+            {alreadySaved && (
+              <p className="text-muted-foreground">
+                Ten wieczór jest już zapisany. Możesz poprawić odpowiedzi.
+              </p>
+            )}
+
+            <Card>
+              <CardContent className="flex flex-col gap-5">
+                <p className="flex items-center gap-2 text-muted-foreground">
+                  <Sunset className="size-5" />
+                  Dzień
+                </p>
+
+                <Field>
+                  <FieldLabel>Jak oceniasz dzisiejszy dzień?</FieldLabel>
+                  <ScoreSlider
+                    label="Ocena dnia"
+                    value={form.dayRating}
+                    onChange={(value) => set("dayRating", value)}
+                    lowLabel="bardzo źle"
+                    highLabel="świetnie"
+                  />
+                </Field>
+
+                <Field>
+                  <FieldLabel>Poziom stresu wieczorem</FieldLabel>
+                  <ScoreSlider
+                    label="Poziom stresu"
+                    value={form.stress}
+                    onChange={(value) => set("stress", value)}
+                    lowLabel="brak"
+                    highLabel="bardzo duży"
+                  />
+                </Field>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="flex flex-col gap-5">
+                <p className="flex items-center gap-2 text-muted-foreground">
+                  <MoonStar className="size-5" />
+                  Nawyki wieczorem
+                </p>
+
+                <Field>
+                  <FieldLabel>Kawa w ostatnich 6 h</FieldLabel>
+                  <Segmented
+                    label="Kawa w ostatnich 6 h"
+                    options={YES_NO}
+                    value={form.coffee ? "yes" : "no"}
+                    onChange={(value) => set("coffee", value === "yes")}
+                  />
+                </Field>
+
+                <Field>
+                  <FieldLabel>Alkohol w ostatnich 4 h</FieldLabel>
+                  <Segmented
+                    label="Alkohol w ostatnich 4 h"
+                    options={YES_NO}
+                    value={form.alcohol ? "yes" : "no"}
+                    onChange={(value) => set("alcohol", value === "yes")}
+                  />
+                </Field>
+
+                <Field>
+                  <FieldLabel>Ekrany w ostatniej godzinie</FieldLabel>
+                  <Segmented
+                    label="Ekrany w ostatniej godzinie"
+                    options={SCREENS}
+                    value={form.screens}
+                    onChange={(value) => set("screens", value)}
+                  />
+                  <FieldDescription>
+                    Telefon, komputer, telewizor
+                  </FieldDescription>
+                </Field>
+
+                <Field>
+                  <FieldLabel>Drzemka w ciągu dnia</FieldLabel>
+                  <Segmented
+                    label="Drzemka w ciągu dnia"
+                    options={NAPS}
+                    value={form.nap}
+                    onChange={(value) => set("nap", value)}
+                  />
+                </Field>
+              </CardContent>
+            </Card>
+
+            <p className="flex gap-3 rounded-3xl bg-accent p-4">
+              <Info className="mt-0.5 size-5 shrink-0 text-primary" />
+              Ocena dnia trafi do dzisiejszego wpisu, a stres i nawyki do
+              jutrzejszego, bo wpływają na noc, którą opiszesz rano.
+            </p>
+          </>
+        )}
+      </FormLayout>
+    </form>
+  )
 }

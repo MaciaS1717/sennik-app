@@ -40,7 +40,9 @@ export type DailyLogRead = {
   updated_at: string
 }
 
-export async function apiSubmitMorningLog(data: MorningLog): Promise<DailyLogRead> {
+export async function apiSubmitMorningLog(
+  data: MorningLog,
+): Promise<DailyLogRead> {
   return http<DailyLogRead>("/daily-logs/morning", {
     method: "POST",
     body: JSON.stringify(data),
@@ -58,22 +60,33 @@ export type EveningLog = {
   nap_type: NapType
 }
 
-export type DailyLogEveningResponse = { //bo wieczorny raport zapisuje dane do 2 wpisow
+export type DailyLogEveningResponse = {
+  //bo wieczorny raport zapisuje dane do 2 wpisow
   today: DailyLogRead
   tomorrow: DailyLogRead
 }
 
-export async function apiSubmitEveningLog(data: EveningLog): Promise<DailyLogEveningResponse> {
+// Zapisany wieczór z dnia D, złożony przez backend z wierszy D i D+1.
+// Puste pola (null) = tej części raportu jeszcze nie zapisano.
+export type SavedEveningLog = {
+  [K in keyof EveningLog]: K extends "date" ? string : EveningLog[K] | null
+}
+
+export async function apiGetEveningLog(date: string): Promise<SavedEveningLog> {
+  return http<SavedEveningLog>(`/daily-logs/evening?date=${date}`)
+}
+
+export async function apiSubmitEveningLog(
+  data: EveningLog,
+): Promise<DailyLogEveningResponse> {
   return http<DailyLogEveningResponse>("/daily-logs/evening", {
     method: "POST",
     body: JSON.stringify(data),
   })
 }
 
-//Do edycji wpisu dziennego
+// Do edycji wpisu dziennego. Daty wpisu nie można zmienić (backend jej nie przyjmuje).
 export type DailyLogUpdate = Partial<{
-  date: string
-
   sleep_start: string
   sleep_latency_extra: number
   sleep_end: string
@@ -89,11 +102,19 @@ export type DailyLogUpdate = Partial<{
   nap_type: NapType
 }>
 
-export async function apiGetDailyLogsHistory(includeToday = false): Promise<DailyLogRead[]> {
-  return http<DailyLogRead[]>(`/daily-logs/?include_today=${includeToday}`)
+export async function apiGetDailyLogsHistory(
+  includeToday = false,
+  limit = 50,
+  offset = 0,
+): Promise<DailyLogRead[]> {
+  return http<DailyLogRead[]>(
+    `/daily-logs/?include_today=${includeToday}&limit=${limit}&offset=${offset}`,
+  )
 }
 
-export async function apiGetDailyLogDetails(logId: number): Promise<DailyLogRead> {
+export async function apiGetDailyLogDetails(
+  logId: number,
+): Promise<DailyLogRead> {
   return http<DailyLogRead>(`/daily-logs/${logId}`)
 }
 

@@ -1,208 +1,315 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { addDays, eachDayOfInterval, format } from "date-fns"
+import { pl } from "date-fns/locale"
+import { CalendarDays, Moon } from "lucide-react"
+import type { DateRange } from "react-day-picker"
+import { Link } from "react-router"
+import { apiGetStatistics, type StatisticsResponse } from "@/api/statistics"
+import { Segmented } from "@/components/Segmented"
 import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts"
+  DayScoreChart,
+  SleepChart,
+  type ChartDay,
+} from "@/components/StatsCharts"
+import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
+import { Card, CardContent } from "@/components/ui/card"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { Skeleton } from "@/components/ui/skeleton"
+import { toIsoDate } from "@/lib/dates"
+import { formatScore } from "@/lib/format"
 
-import { apiGetStatistics, type StatisticsResponse } from "../api/statistics"
-import "../styles/pages/statistics.css"
+type Range = "7" | "30" | "90" | "custom"
+type Period = { from: Date; to: Date }
 
-function toDateInputValue(date: Date) {
-  return date.toISOString().slice(0, 10)
+const RANGES: { value: Range; label: ReactNode }[] = [
+  { value: "7", label: "7 dni" },
+  { value: "30", label: "30 dni" },
+  { value: "90", label: "90 dni" },
+  {
+    value: "custom",
+    label: (
+      <>
+        <span className="xl:hidden">Zakres</span>
+        <span className="hidden xl:inline">Własny zakres</span>
+      </>
+    ),
+  },
+]
+
+// Ostatnie `days` dni łącznie z dzisiejszym, liczone w czasie lokalnym
+function lastDays(days: number): Period {
+  const to = new Date()
+  return { from: addDays(to, -(days - 1)), to }
 }
 
-function getTodayDate() {
-  return toDateInputValue(new Date())
-}
-
-function getDateDaysAgo(days: number) {
-  const date = new Date()
-  date.setDate(date.getDate() - days)
-  return toDateInputValue(date)
-}
-
-function formatValue(value: number | null, suffix = "") {
-  if (value === null) {
-    return "-"
-  }
-
-  return `${value}${suffix}`
+// "3 lipca - 1 sierpnia 2026" (rok przy obu datach, gdy są różne)
+function periodLabel({ from, to }: Period) {
+  const sameYear = from.getFullYear() === to.getFullYear()
+  const start = format(from, sameYear ? "d MMMM" : "d MMMM yyyy", {
+    locale: pl,
+  })
+  return `${start} - ${format(to, "d MMMM yyyy", { locale: pl })}`
 }
 
 export default function StatisticsPage() {
-  const [dateFrom, setDateFrom] = useState(getDateDaysAgo(14))
-  const [dateTo, setDateTo] = useState(getTodayDate())
-  const [statistics, setStatistics] = useState<StatisticsResponse | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
+  const [range, setRange] = useState<Range>("30")
+  const [period, setPeriod] = useState<Period>(() => lastDays(30))
+  const [data, setData] = useState<StatisticsResponse | null>(null)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  // Własny zakres: okienko z kalendarzem i zakres zaznaczany przed „Pokaż”
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [draft, setDraft] = useState<DateRange | undefined>()
+  // Spóźniona odpowiedź ze starego zakresu jest pomijana (jak w historii)
+  const lastRequest = useRef(0)
 
-  async function loadStatistics() {
-    setError(null)
+  function load(next: Period) {
+    const request = ++lastRequest.current
+    apiGetStatistics(toIsoDate(next.from), toIsoDate(next.to))
+      .then((result) => {
+        if (request !== lastRequest.current) return
+        setData(result)
+        setError(null)
+      })
+      .catch((err) => {
+        if (request === lastRequest.current)
+          setError(err instanceof Error ? err.message : "Błąd")
+      })
+      .finally(() => {
+        if (request === lastRequest.current) setLoading(false)
+      })
+  }
 
-    if (dateFrom > dateTo) {
-      setStatistics(null)
-      setError("Data początkowa nie może być późniejsza niż data końcowa.")
-      return
-    }
+  // Pierwsze wczytanie: ostatnie 30 dni
+  useEffect(() => {
+    load(lastDays(30))
+  }, [])
 
-    setIsLoading(true)
+  function showPeriod(next: Period) {
+    setPeriod(next)
+    setLoading(true)
+    load(next)
+  }
 
-    try {
-      const data = await apiGetStatistics(dateFrom, dateTo)
-      setStatistics(data)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Nie udało się pobrać statystyk.")
-    } finally {
-      setIsLoading(false)
+  function changeRange(next: Range) {
+    setRange(next)
+    if (next === "custom") {
+      // Pusty kalendarz: pierwsze kliknięcie to początek, drugie koniec zakresu
+      setDraft(undefined)
+      setPickerOpen(true)
+    } else {
+      showPeriod(lastDays(Number(next)))
     }
   }
 
-  useEffect(() => {
-    void loadStatistics()
-  }, [])
+  function applyDraft() {
+    if (!draft?.from) return
+    showPeriod({ from: draft.from, to: draft.to ?? draft.from })
+    setPickerOpen(false)
+  }
 
   return (
-    <div className="statisticsPage">
-      <div className="statisticsContainer">
-        <header className="statisticsHeader">
-          <h1>Statystyki snu</h1>
-          <p>Prototyp panelu do sprawdzenia danych z raportów dziennych.</p>
-        </header>
-
-        <div className="statisticsFilters">
-          <label className="statisticsField">
-            Od
-            <input
-              className="statisticsControl"
-              type="date"
-              value={dateFrom}
-              onChange={(event) => setDateFrom(event.target.value)}
-            />
-          </label>
-
-          <label className="statisticsField">
-            Do
-            <input
-              className="statisticsControl"
-              type="date"
-              value={dateTo}
-              onChange={(event) => setDateTo(event.target.value)}
-            />
-          </label>
-
-          <button
-            className="statisticsButton"
-            type="button"
-            onClick={loadStatistics}
-            disabled={isLoading}
-          >
-            {isLoading ? "Pobieranie..." : "Pobierz statystyki"}
-          </button>
+    <div className="flex flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+        <div>
+          <h1 className="text-3xl font-bold md:text-4xl">Statystyki</h1>
+          <p className="text-muted-foreground">{periodLabel(period)}</p>
         </div>
+        <div className="xl:w-[30rem]">
+          <Segmented
+            label="Okres statystyk"
+            options={RANGES}
+            value={range}
+            onChange={changeRange}
+          />
+        </div>
+      </div>
 
-        {error && <p className="statisticsError">{error}</p>}
+      {range === "custom" && (
+        <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
+          <PopoverTrigger className="flex h-11 w-full items-center justify-between rounded-3xl border border-input bg-muted px-3 text-left text-base md:h-9 md:text-sm xl:w-80 xl:self-end">
+            {periodLabel(period)}
+            <CalendarDays className="size-5 text-muted-foreground" />
+          </PopoverTrigger>
+          <PopoverContent
+            align="end"
+            className="flex w-auto flex-col gap-2 p-2"
+          >
+            <Calendar
+              mode="range"
+              locale={pl}
+              selected={draft}
+              onSelect={setDraft}
+              defaultMonth={draft?.from ?? period.from}
+              disabled={{ after: new Date() }}
+            />
+            <Button disabled={!draft?.from} onClick={applyDraft}>
+              Pokaż
+            </Button>
+          </PopoverContent>
+        </Popover>
+      )}
 
-        {statistics && (
-          <>
-            <section className="statisticsSummary">
-              <div className="statisticsSummaryItem">
-                <p className="statisticsSummaryLabel">Raporty</p>
-                <p className="statisticsSummaryValue">{statistics.period.report_count}</p>
-              </div>
+      {loading ? (
+        <Skeleton className="h-96 rounded-4xl" />
+      ) : error ? (
+        <p role="alert" className="text-destructive">
+          {error}
+        </p>
+      ) : (
+        data && <Summary data={data} period={period} />
+      )}
+    </div>
+  )
+}
 
-              <div className="statisticsSummaryItem">
-                <p className="statisticsSummaryLabel">Średni sen</p>
-                <p className="statisticsSummaryValue">
-                  {formatValue(statistics.summary.average_sleep_duration, " h")}
-                </p>
-              </div>
+function Summary({
+  data,
+  period,
+}: {
+  data: StatisticsResponse
+  period: Period
+}) {
+  const { summary } = data
+  const nights = data.daily.filter((point) => point.sleep_duration !== null)
 
-              <div className="statisticsSummaryItem">
-                <p className="statisticsSummaryLabel">Jakość snu</p>
-                <p className="statisticsSummaryValue">
-                  {formatValue(statistics.summary.average_sleep_quality)}
-                </p>
-              </div>
+  if (data.daily.length === 0)
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-start gap-3">
+          <p className="text-muted-foreground">
+            W tym okresie nie ma żadnych wpisów.
+          </p>
+          <Button render={<Link to="/morning" />}>
+            Wypełnij raport poranny
+          </Button>
+        </CardContent>
+      </Card>
+    )
 
-              <div className="statisticsSummaryItem">
-                <p className="statisticsSummaryLabel">Energia rano</p>
-                <p className="statisticsSummaryValue">
-                  {formatValue(statistics.summary.average_morning_energy)}
-                </p>
-              </div>
+  // Każdy dzień okresu, także bez wpisu, żeby przerwy były widoczne na wykresie
+  const byDate = new Map(data.daily.map((point) => [point.date, point]))
+  const days: ChartDay[] = eachDayOfInterval({
+    start: period.from,
+    end: period.to,
+  }).map((day) => {
+    const point = byDate.get(toIsoDate(day))
+    return {
+      date: toIsoDate(day),
+      sleep: point?.sleep_duration ?? null,
+      score: point?.day_score ?? null,
+    }
+  })
 
-              <div className="statisticsSummaryItem">
-                <p className="statisticsSummaryLabel">Wybudzenia</p>
-                <p className="statisticsSummaryValue">
-                  {formatValue(statistics.summary.average_night_awakenings)}
-                </p>
-              </div>
+  const averageMinutes =
+    summary.average_sleep_duration !== null
+      ? Math.round(summary.average_sleep_duration * 60)
+      : null
+  const unit = "text-2xl font-medium text-hero-muted"
 
-              <div className="statisticsSummaryItem">
-                <p className="statisticsSummaryLabel">Stres</p>
-                <p className="statisticsSummaryValue">
-                  {formatValue(statistics.summary.average_stress_level)}
-                </p>
-              </div>
-            </section>
-
-            {statistics.daily.length === 0 ? (
-              <p className="statisticsEmpty">Brak raportów w wybranym zakresie.</p>
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-[1.3fr_repeat(4,1fr)]">
+        <div className="col-span-2 flex flex-col gap-2 rounded-3xl bg-hero p-5 text-hero-foreground xl:col-span-1">
+          <p className="flex items-center gap-2 font-medium text-hero-muted">
+            <Moon className="size-5 text-amber" />
+            Średni sen
+          </p>
+          <p className="text-5xl font-bold text-amber">
+            {averageMinutes === null ? (
+              "-"
             ) : (
               <>
-                <section className="statisticsChartBox">
-                  <h2>Długość snu</h2>
-
-                  <div className="statisticsChart">
-                    <ResponsiveContainer>
-                      <LineChart data={statistics.daily}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="date" />
-                        <YAxis />
-                        <Tooltip />
-                        <Line
-                          type="monotone"
-                          dataKey="sleep_duration"
-                          name="Długość snu"
-                          stroke="#2563eb"
-                          connectNulls
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </div>
-                </section>
-
-                <section className="statisticsChartBox">
-                  <h2>Jakość snu</h2>
-
-                  <div className="statisticsChart">
-                    <ResponsiveContainer>
-                      <LineChart data={statistics.daily}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="date" />
-                        <YAxis domain={[0, 10]} />
-                        <Tooltip />
-                        <Line
-                          type="monotone"
-                          dataKey="sleep_quality"
-                          name="Jakość snu"
-                          stroke="#16a34a"
-                          connectNulls
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </div>
-                </section>
+                {Math.floor(averageMinutes / 60)}
+                <span className={unit}> h </span>
+                {averageMinutes % 60}
+                <span className={unit}> min</span>
               </>
             )}
-          </>
-        )}
+          </p>
+          <p className="text-hero-muted">z {nights.length} nocy</p>
+        </div>
+        <AverageTile
+          label="Jakość snu"
+          value={summary.average_sleep_quality}
+          outOf={10}
+        />
+        <AverageTile
+          label="Energia rano"
+          value={summary.average_morning_energy}
+          outOf={10}
+        />
+        <AverageTile
+          label="Wybudzenia"
+          value={summary.average_night_awakenings}
+        />
+        <AverageTile
+          label="Ocena dnia"
+          value={summary.average_day_rating}
+          outOf={10}
+        />
       </div>
-    </div>
+
+      <Card>
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-medium text-muted-foreground">Długość snu</p>
+            <p className="text-sm text-muted-foreground">
+              każdy słupek to jedna noc
+            </p>
+          </div>
+          <SleepChart days={days} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-medium text-muted-foreground">DayScore</p>
+            <p className="text-right text-sm text-muted-foreground">
+              <span className="hidden md:inline">
+                jakość, energia i ocena dnia w jednej liczbie ·{" "}
+              </span>
+              dni bez oceny dnia pominięte
+            </p>
+          </div>
+          <DayScoreChart days={days} />
+        </CardContent>
+      </Card>
+    </>
+  )
+}
+
+// Kafelek ze średnią z okresu, np. „Jakość snu 5,1 / 10 średnio”
+function AverageTile({
+  label,
+  value,
+  outOf,
+}: {
+  label: string
+  value: number | null
+  outOf?: number
+}) {
+  return (
+    <Card>
+      <CardContent className="flex flex-col gap-1">
+        <p className="text-muted-foreground">{label}</p>
+        <p className="text-3xl font-semibold">
+          {value !== null ? formatScore(value) : "-"}
+          {outOf && value !== null && (
+            <span className="text-sm font-normal text-muted-foreground">
+              {" "}
+              / {outOf}
+            </span>
+          )}
+        </p>
+        <p className="text-sm text-muted-foreground">średnio</p>
+      </CardContent>
+    </Card>
   )
 }

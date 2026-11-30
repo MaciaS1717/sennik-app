@@ -17,6 +17,7 @@ export type StatisticsDailyPoint = {
   morning_energy: number | null
   day_rating: number | null
   stress_level: number | null
+  day_score: number | null
 }
 
 export type StatisticsResponse = {
