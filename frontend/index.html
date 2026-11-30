@@ -1,10 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="pl">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <title>Sennik</title>
+    <script>
+      // Ciemny motyw ustawiamy przed narysowaniem strony, żeby nie mignęła jasna.
+      // Klucz jak w src/lib/theme.ts.
+      try {
+        if (localStorage.getItem("sennik.theme") === "dark") {
+          document.documentElement.classList.add("dark")
+        }
+      } catch {
+        // przeglądarka bez dostępu do localStorage — zostaje jasny
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

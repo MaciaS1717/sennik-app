@@ -1,4 +1,3 @@
-import { API_URL } from "../config"
 import { http } from "./http"
 
 //login
@@ -17,6 +16,8 @@ export type User = {
   typical_sleep_latency: number
 }
 
+// Backend logowania (OAuth2) przyjmuje formularz, a nie JSON:
+// pola username (= e-mail) i password.
 export async function login(
   email: string,
   password: string,
@@ -25,18 +26,7 @@ export async function login(
   body.set("username", email)
   body.set("password", password)
 
-  const res = await fetch(`${API_URL}/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body,
-  })
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => "")
-    throw new Error(`HTTP ${res.status}: ${text}`)
-  }
-
-  return (await res.json()) as LoginResponse
+  return http<LoginResponse>("/auth/login", { method: "POST", body })
 }
 
 export async function me(): Promise<User> {
@@ -54,30 +44,9 @@ export type RegisterRequest = {
   typical_sleep_latency: number
 }
 
-function extractFastApiError(text: string): string | null {
-  try {
-    const data = JSON.parse(text) as { detail?: unknown }
-    if (typeof data?.detail === "string") return data.detail
-    return null
-  } catch {
-    return null
-  }
-}
-
 export async function register(data: RegisterRequest): Promise<User> {
-  const res = await fetch(`${API_URL}/auth/register`, {
+  return http<User>("/auth/register", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   })
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => "")
-    const detail = extractFastApiError(text)
-    throw new Error(
-      detail ?? (text ? `HTTP ${res.status}: ${text}` : `HTTP ${res.status}`),
-    )
-  }
-
-  return (await res.json()) as User
 }

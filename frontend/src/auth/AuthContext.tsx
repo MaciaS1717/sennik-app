@@ -2,14 +2,14 @@
 // Przechowuje informacje o aktualnym użytkowniku i statusie logowania
 // oraz udostępnia funkcje login/logout dla całej aplikacji.
 
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react"
-import { login as apiLogin, me, type User } from "../api/auth"
+import React, { createContext, useContext, useEffect, useState } from "react"
+import {
+  login as apiLogin,
+  me,
+  register as apiRegister,
+  type RegisterRequest,
+  type User,
+} from "../api/auth"
 import {
   clearAccessToken,
   getAccessToken,
@@ -22,6 +22,7 @@ type AuthContextValue = {
   status: AuthStatus
   user: User | null
   login: (email: string, password: string) => Promise<void>
+  register: (data: RegisterRequest) => Promise<void>
   logout: () => void
 }
 
@@ -68,16 +69,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  // Rejestracja i od razu logowanie tym samym e-mailem i hasłem.
+  async function register(data: RegisterRequest) {
+    await apiRegister(data)
+    await login(data.email, data.password)
+  }
+
   function logout() {
     clearAccessToken()
     setUser(null)
     setStatus("unauthenticated")
   }
 
-  const value = useMemo<AuthContextValue>(
-    () => ({ status, user, login, logout }),
-    [status, user],
-  )
+  const value: AuthContextValue = { status, user, login, register, logout }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

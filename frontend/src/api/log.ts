@@ -66,6 +66,16 @@ export type DailyLogEveningResponse = {
   tomorrow: DailyLogRead
 }
 
+// Zapisany wieczór z dnia D, złożony przez backend z wierszy D i D+1.
+// Puste pola (null) = tej części raportu jeszcze nie zapisano.
+export type SavedEveningLog = {
+  [K in keyof EveningLog]: K extends "date" ? string : EveningLog[K] | null
+}
+
+export async function apiGetEveningLog(date: string): Promise<SavedEveningLog> {
+  return http<SavedEveningLog>(`/daily-logs/evening?date=${date}`)
+}
+
 export async function apiSubmitEveningLog(
   data: EveningLog,
 ): Promise<DailyLogEveningResponse> {
@@ -75,10 +85,8 @@ export async function apiSubmitEveningLog(
   })
 }
 
-//Do edycji wpisu dziennego
+// Do edycji wpisu dziennego. Daty wpisu nie można zmienić (backend jej nie przyjmuje).
 export type DailyLogUpdate = Partial<{
-  date: string
-
   sleep_start: string
   sleep_latency_extra: number
   sleep_end: string
@@ -96,8 +104,12 @@ export type DailyLogUpdate = Partial<{
 
 export async function apiGetDailyLogsHistory(
   includeToday = false,
+  limit = 50,
+  offset = 0,
 ): Promise<DailyLogRead[]> {
-  return http<DailyLogRead[]>(`/daily-logs/?include_today=${includeToday}`)
+  return http<DailyLogRead[]>(
+    `/daily-logs/?include_today=${includeToday}&limit=${limit}&offset=${offset}`,
+  )
 }
 
 export async function apiGetDailyLogDetails(

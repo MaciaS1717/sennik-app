@@ -1,170 +1,191 @@
-import { useState } from "react"
+import { useState, type FormEvent } from "react"
+import { Mail } from "lucide-react"
 import { Link, useNavigate } from "react-router"
-import { useAuth } from "../auth/AuthContext"
-import { register as apiRegister } from "../api/auth"
-import "../styles/pages/register.css"
+import { useAuth } from "@/auth/AuthContext"
+import { PasswordInput } from "@/components/PasswordInput"
+import { Segmented } from "@/components/Segmented"
+import { Stepper } from "@/components/Stepper"
+import { AuthLayout } from "@/components/layout/AuthLayout"
+import { Button } from "@/components/ui/button"
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 
 type Gender = "male" | "female"
 
+const GENDERS: { value: Gender; label: string }[] = [
+  { value: "male", label: "Mężczyzna" },
+  { value: "female", label: "Kobieta" },
+]
+
 export default function RegisterPage() {
-  const navigate = useNavigate()
   const auth = useAuth()
+  const navigate = useNavigate()
 
-  const [email, setEmail] = useState("")
-  const [name, setName] = useState("")
-  const [gender, setGender] = useState<Gender>("male")
-  const [age, setAge] = useState("18")
-  const [typicalSleepLatency, setTypicalSleepLatency] = useState("15")
-  const [password, setPassword] = useState("")
-  const [confirmPassword, setConfirmPassword] = useState("")
-
-  const [isSubmitting, setIsSubmitting] = useState(false) //stan przy wysylaniu formularza
+  // Cały formularz w jednym obiekcie. Wiek trzymamy jako tekst,
+  // bo pole liczbowe może być chwilowo puste podczas wpisywania.
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+    gender: "male" as Gender,
+    age: "",
+    latency: 15,
+  })
   const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  // Skrót: zmiana jednego pola w obiekcie formularza.
+  function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
+    setForm({ ...form, [key]: value })
+  }
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError(null)
 
-    //usun spacje z poczatku i konca
-    const trimmedEmail = email.trim()
-    const trimmedName = name.trim()
+    const age = Number(form.age)
+    if (form.password.length < 6)
+      return setError("Hasło musi mieć co najmniej 6 znaków.")
+    if (form.password !== form.confirmPassword)
+      return setError("Hasła nie są takie same.")
+    if (!Number.isInteger(age) || age < 1 || age > 120)
+      return setError("Podaj wiek od 1 do 120 lat.")
 
-    if (!trimmedEmail) return setError("Email jest wymagany")
-    if (!trimmedName) return setError("Imię jest wymagane")
-    if (password.length < 6) return setError("Hasło musi mieć minimum 6 znaków")
-    if (password !== confirmPassword) return setError("Hasła nie są takie same")
-
-    const ageNumber = Number(age)
-    if (!Number.isFinite(ageNumber) || ageNumber < 0)
-      return setError("Wiek musi być liczbą ≥ 0")
-
-    const latencyNumber = Number(typicalSleepLatency)
-    if (!Number.isFinite(latencyNumber) || latencyNumber < 0)
-      return setError("Czas zasypiania musi być liczbą ≥ 0")
-
-    const payload = {
-      email: trimmedEmail,
-      password,
-      name: trimmedName,
-      gender,
-      age: ageNumber,
-      typical_sleep_latency: latencyNumber,
-    }
-
-    setIsSubmitting(true) //blokuj przycisk w trakcie wysylania
+    setSaving(true)
     try {
-      await apiRegister(payload)
-      await auth.login(trimmedEmail, password) //automatyczne logowanie po rejestracji
+      await auth.register({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        password: form.password,
+        gender: form.gender,
+        age,
+        typical_sleep_latency: form.latency,
+      })
       navigate("/", { replace: true })
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Nie udało się zarejestrować",
+        err instanceof Error ? err.message : "Nie udało się założyć konta.",
       )
     } finally {
-      setIsSubmitting(false)
+      setSaving(false)
     }
   }
 
   return (
-    <div className="registerPage">
-      <div className="registerCard">
-        <h1>Rejestracja</h1>
+    <AuthLayout
+      title="Załóż konto"
+      subtitle="Wiek i czas zasypiania są potrzebne do liczenia snu."
+    >
+      <form onSubmit={onSubmit} className="flex flex-col gap-5">
+        <Field>
+          <FieldLabel htmlFor="name">Imię</FieldLabel>
+          <Input
+            id="name"
+            autoComplete="given-name"
+            required
+            value={form.name}
+            onChange={(e) => set("name", e.target.value)}
+          />
+        </Field>
 
-        <form onSubmit={onSubmit}>
-          <label className="registerField">
-            Email
-            <input
-              className="registerControl"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+        <Field>
+          <FieldLabel htmlFor="email">E-mail</FieldLabel>
+          <div className="relative">
+            <Input
+              id="email"
               type="email"
               autoComplete="email"
+              required
+              value={form.email}
+              onChange={(e) => set("email", e.target.value)}
+              className="pr-12"
             />
-          </label>
+            <Mail className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-muted-foreground" />
+          </div>
+        </Field>
 
-          <label className="registerField">
-            Imię
-            <input
-              className="registerControl"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              autoComplete="name"
-            />
-          </label>
+        <Field>
+          <FieldLabel htmlFor="password">Hasło</FieldLabel>
+          <PasswordInput
+            id="password"
+            autoComplete="new-password"
+            placeholder="Co najmniej 6 znaków"
+            required
+            value={form.password}
+            onChange={(e) => set("password", e.target.value)}
+          />
+        </Field>
 
-          <label className="registerField">
-            Płeć
-            <select
-              className="registerControl"
-              value={gender}
-              onChange={(e) => setGender(e.target.value as Gender)}
-            >
-              <option value="male">Mężczyzna</option>
-              <option value="female">Kobieta</option>
-            </select>
-          </label>
+        <Field>
+          <FieldLabel htmlFor="confirmPassword">Powtórz hasło</FieldLabel>
+          <PasswordInput
+            id="confirmPassword"
+            autoComplete="new-password"
+            placeholder="Wpisz hasło"
+            required
+            value={form.confirmPassword}
+            onChange={(e) => set("confirmPassword", e.target.value)}
+          />
+        </Field>
 
-          <label className="registerField">
-            Wiek
-            <input
-              className="registerControl"
-              value={age}
-              onChange={(e) => setAge(e.target.value)}
-              type="number"
-              min={0}
-              inputMode="numeric"
-            />
-          </label>
+        <Field>
+          <FieldLabel>Płeć</FieldLabel>
+          <Segmented
+            label="Płeć"
+            options={GENDERS}
+            value={form.gender}
+            onChange={(value) => set("gender", value)}
+          />
+        </Field>
 
-          <label className="registerField">
-            Typowy czas zasypiania (min)
-            <input
-              className="registerControl"
-              value={typicalSleepLatency}
-              onChange={(e) => setTypicalSleepLatency(e.target.value)}
-              type="number"
-              min={0}
-              inputMode="numeric"
-            />
-          </label>
+        <Field>
+          <FieldLabel htmlFor="age">Wiek</FieldLabel>
+          <Input
+            id="age"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={120}
+            required
+            value={form.age}
+            onChange={(e) => set("age", e.target.value)}
+          />
+        </Field>
 
-          <label className="registerField">
-            Hasło
-            <input
-              className="registerControl"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              type="password"
-              autoComplete="new-password"
-            />
-          </label>
+        <Field>
+          <FieldLabel>Typowy czas zasypiania</FieldLabel>
+          <Stepper
+            label="Typowy czas zasypiania"
+            value={form.latency}
+            onChange={(value) => set("latency", value)}
+            min={0}
+            max={120}
+            unit="min"
+          />
+          <FieldDescription>
+            Ile zwykle mija od położenia się do zaśnięcia. Zmienisz go później w
+            ustawieniach konta.
+          </FieldDescription>
+        </Field>
 
-          <label className="registerField">
-            Powtórz hasło
-            <input
-              className="registerControl"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              type="password"
-              autoComplete="new-password"
-            />
-          </label>
+        {error && (
+          <p role="alert" className="text-destructive">
+            {error}
+          </p>
+        )}
 
-          <button
-            className="registerButton"
-            type="submit"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? "Tworzenie konta..." : "Utwórz konto"}
-          </button>
+        <Button type="submit" disabled={saving} className="h-11 text-base">
+          {saving ? "Zakładanie konta…" : "Załóż konto"}
+        </Button>
+      </form>
 
-          {error && <p className="registerError">{error}</p>}
-        </form>
-
-        <p>
-          Masz już konto? <Link to="/login">Zaloguj się</Link>
-        </p>
-      </div>
-    </div>
+      <p className="text-center text-muted-foreground">
+        Masz już konto?{" "}
+        <Link to="/login" className="font-semibold text-primary">
+          Zaloguj się
+        </Link>
+      </p>
+    </AuthLayout>
   )
 }

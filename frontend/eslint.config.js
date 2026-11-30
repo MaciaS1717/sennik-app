@@ -20,4 +20,12 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // Pliki z `npx shadcn add` eksportują obok komponentu jego warianty
+    // (np. buttonVariants). Nie poprawiamy ich ręcznie.
+    files: ["src/components/ui/**/*.tsx"],
+    rules: {
+      "react-refresh/only-export-components": "off",
+    },
+  },
 ])

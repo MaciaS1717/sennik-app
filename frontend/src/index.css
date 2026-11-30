@@ -1,66 +1,173 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/manrope";
+
+/* Ciemny motyw włącza klasa "dark" na <html>. */
+@custom-variant dark (&:is(.dark *));
+
+/* Kolory z motywu jako klasy Tailwind, np. bg-card, text-amber, bg-hero. */
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: "Manrope Variable", sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-amber: var(--amber);
+  --color-amber-foreground: var(--amber-foreground);
+  --color-amber-icon: var(--amber-icon);
+  --color-chip: var(--chip);
+  --color-chip-foreground: var(--chip-foreground);
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-muted: var(--hero-muted);
+  --color-hero-tile: var(--hero-tile);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Jasny motyw: granat + bursztyn tylko w wybranych miejscach. */
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+  --radius: 0.625rem;
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  --background: #f5f6fb;
+  --foreground: #252b40;
+  --card: #ffffff;
+  --card-foreground: #252b40;
+  --popover: #ffffff;
+  --popover-foreground: #252b40;
+  --primary: #4a58a8;
+  --primary-foreground: #ffffff;
+  --secondary: #eff1f8;
+  --secondary-foreground: #252b40;
+  --muted: #eff1f8;
+  --muted-foreground: #5f667c;
+  --accent: #eceefa;
+  --accent-foreground: #252b40;
+  --destructive: #c23b33;
+  --destructive-foreground: #ffffff;
+  --border: #e4e7f2;
+  --input: #cdd2e2;
+  --ring: #4a58a8;
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* wykresy: ostatni słupek i pozostałe */
+  --chart-1: #4a58a8;
+  --chart-2: #7c88c4;
+
+  /* menu boczne i dolny pasek */
+  --sidebar: #232a55;
+  --sidebar-foreground: #ffffff;
+  --sidebar-muted: #bcc2e4;
+  --sidebar-primary: #f6be5a;
+  --sidebar-primary-foreground: #2a1a05;
+  --sidebar-accent: #363f73;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #3a4272;
+  --sidebar-ring: #a7b3f0;
+
+  /* bursztyn: logo, aktywne menu, awatar, liczba na ciemnej karcie */
+  --amber: #f6be5a;
+  --amber-foreground: #2a1a05;
+  --amber-icon: #c9801a;
+
+  /* znaczniki nawyków */
+  --chip: #fcefd8;
+  --chip-foreground: #86500c;
+
+  /* ciemna karta (najwyżej jedna na ekran) */
+  --hero: #262d59;
+  --hero-foreground: #ffffff;
+  --hero-muted: #bcc2e4;
+  --hero-tile: #333a68;
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
+.dark {
+  --background: #141a2b;
+  --foreground: #e8ebf4;
+  --card: #1b2236;
+  --card-foreground: #e8ebf4;
+  --popover: #1b2236;
+  --popover-foreground: #e8ebf4;
+  --primary: #a7b3f0;
+  --primary-foreground: #141a2b;
+  --secondary: #222a40;
+  --secondary-foreground: #e8ebf4;
+  --muted: #222a40;
+  --muted-foreground: #a0a8be;
+  --accent: #28304d;
+  --accent-foreground: #e8ebf4;
+  --destructive: #f28b82;
+  --destructive-foreground: #141a2b;
+  --border: #2b3349;
+  --input: #414b68;
+  --ring: #a7b3f0;
+
+  --chart-1: #a7b3f0;
+  --chart-2: #63709f;
+
+  --sidebar: #0f1424;
+  --sidebar-foreground: #ffffff;
+  --sidebar-muted: #a0a8be;
+  --sidebar-primary: #f2b85a;
+  --sidebar-primary-foreground: #2a1a05;
+  --sidebar-accent: #252d4c;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #2b3349;
+  --sidebar-ring: #a7b3f0;
+
+  --amber: #f2b85a;
+  --amber-foreground: #2a1a05;
+  --amber-icon: #f2b85a;
+
+  --chip: #3a2e1a;
+  --chip-foreground: #f2c578;
+
+  --hero: #2a3366;
+  --hero-foreground: #ffffff;
+  --hero-muted: #c3c9ea;
+  --hero-tile: #353e75;
 }
 
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-}
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-  a:hover {
-    color: #747bff;
+  body {
+    @apply bg-background text-foreground;
   }
-  button {
-    background-color: #f9f9f9;
+  html {
+    @apply font-sans;
   }
 }

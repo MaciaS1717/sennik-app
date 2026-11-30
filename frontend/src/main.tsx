@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router"
 import App from "./App"
 import "./index.css"
 import { AuthProvider } from "./auth/AuthContext"
+import { Toaster } from "./components/ui/sonner"
 
 // Wejście aplikacji: montujemy React i włączamy routing dla całego UI.
 ReactDOM.createRoot(document.getElementById("root")!).render(
@@ -11,6 +12,8 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <BrowserRouter>
       <AuthProvider>
         <App />
+        {/* Powiadomienia typu „Zapisano” (toast z biblioteki sonner) */}
+        <Toaster position="top-center" />
       </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>,

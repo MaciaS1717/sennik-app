@@ -1,3 +1,5 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends, status, Query
 from sqlmodel import Session
 from fastapi import HTTPException as HttpException
@@ -15,6 +17,7 @@ from ..schemas import (
 from ..crud import (
     create_or_update_morning_log,
     create_or_update_evening_log,
+    get_evening_log,
     get_user_daily_logs,
     get_user_daily_log_by_id,
     update_user_daily_log
@@ -46,6 +49,23 @@ def read_daily_logs_history(
         offset=offset,
     )
     return list(logs)
+
+
+# Musi stać przed "/{log_id}", inaczej "evening" trafiłoby tam jako numer wpisu.
+@router.get(
+    "/evening",
+    response_model=DailyLogUpdateEvening,
+)
+def read_evening_log(
+    log_date: date = Query(alias="date"),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
+) -> DailyLogUpdateEvening:
+    """
+    Zwraca zapisany raport wieczorny z dnia D (do poprawy w formularzu).
+    Ocena dnia pochodzi z wpisu D, stres i nawyki z wpisu D+1.
+    """
+    return get_evening_log(db, current_user.id, log_date)
 
 
 @router.get(

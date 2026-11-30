@@ -117,6 +117,23 @@ def create_or_update_evening_log(db: Session, user: User, payload: DailyLogUpdat
     db.refresh(tomorrow_log)
     return today_log, tomorrow_log
 
+#odczytuje zapisany raport wieczorny z dnia D: ocena dnia jest w wierszu D,
+#a stres i nawyki w wierszu D+1 (pola puste = wieczór jeszcze nie zapisany)
+def get_evening_log(db: Session, user_id: int, base_date: date) -> DailyLogUpdateEvening:
+    today_log = _get_daily_log_for_date(db, user_id, base_date)
+    tomorrow_log = _get_daily_log_for_date(db, user_id, base_date + timedelta(days=1))
+
+    evening = DailyLogUpdateEvening(date=base_date)
+    if today_log is not None:
+        evening.day_rating = today_log.day_rating
+    if tomorrow_log is not None:
+        evening.stress_level = tomorrow_log.stress_level
+        evening.coffee_last_6h = tomorrow_log.coffee_last_6h
+        evening.alcohol_last_4h = tomorrow_log.alcohol_last_4h
+        evening.screens_last_hour = tomorrow_log.screens_last_hour
+        evening.nap_type = tomorrow_log.nap_type
+    return evening
+
 #pobiera listę logów danego usera
 def get_user_daily_logs(
     db: Session,
